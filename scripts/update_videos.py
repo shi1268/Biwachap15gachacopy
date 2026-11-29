@@ -23,6 +23,12 @@ v2 の方針変更（2026-11-29）:
   動画ページ（watchページ）はデータセンターIPから開くとボット判定で
   情報が取れないため、判定材料は RSS + プレイリスト取得のみに切り替えた。
 
+v3 の追加（2026-11-29）:
+  発見経路に「プレイリスト総点検」を追加した。公式プレイリストに載っているのに
+  CSV にも state.json にも無い動画を候補に拾う（チャンネルRSSの新着15件から
+  漏れた過去動画の取りこぼし対策）。タイトル・公開日は各プレイリストの
+  RSSフィード（最近追加された15件）からも取得する。
+
 GitHub Actions から定期実行される想定。ローカルでも実行可能（要: yt-dlp）。
 """
 
@@ -169,6 +175,38 @@ def fetch_playlist_entries(playlist_id):
     return entries or None
 
 
+def fetch_playlist_rss(playlist_id):
+    """プレイリストのRSSから {id: {title, published}} を返す（最近追加分のみ）。"""
+    try:
+        xml = fetch(f"https://www.youtube.com/feeds/videos.xml?playlist_id={playlist_id}")
+    except Exception as ex:
+        log(f"  playlist RSS fetch error ({playlist_id}): {ex}")
+        return {}
+    ns = {"atom": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015"}
+    root = ET.fromstring(xml)
+    info = {}
+    for e in root.findall("atom:entry", ns):
+        vid = e.findtext("yt:videoId", namespaces=ns)
+        title = e.findtext("atom:title", namespaces=ns) or ""
+        published_raw = e.findtext("atom:published", namespaces=ns) or ""
+        published = ""
+        if published_raw:
+            dt = datetime.fromisoformat(published_raw.replace("Z", "+00:00"))
+            published = dt.astimezone(JST).strftime("%Y-%m-%d")
+        if vid:
+            info[vid] = {"title": title, "published": published}
+    return info
+
+
+def fetch_oembed_title(vid):
+    """oEmbed からタイトルを取る（取れなければ空文字）。"""
+    try:
+        data = fetch(f"https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v={vid}&format=json")
+        return json.loads(data).get("title", "") or ""
+    except Exception:
+        return ""
+
+
 def fetch_stream_ids():
     """公式ライブプレイリスト内の動画ID集合を返す。失敗時は None。"""
     lines = _run_ytdlp_flat(STREAMS_PLAYLIST, "%(id)s", limit=STREAMS_FETCH_LIMIT)
@@ -203,30 +241,6 @@ def main():
     log(f"RSS entries: {len(entries)}")
     rss_map = {e["id"]: e for e in entries}
 
-    # 候補: CSV未収録 かつ skipped でないもの + pending の再判定
-    candidates = set()
-    for e in entries:
-        if e["id"] not in known and e["id"] not in state["skipped"]:
-            candidates.add(e["id"])
-    for vid in state["pending"]:
-        if vid not in known:
-            candidates.add(vid)
-    log(f"candidates: {len(candidates)}")
-    if not candidates:
-        save_state(state)
-        return
-
-    # pending に RSS 由来のタイトル・公開日を覚えておく（次回以降の判定用）
-    for vid in candidates:
-        e = rss_map.get(vid)
-        if e:
-            p = state["pending"].setdefault(
-                vid, {"title": e["title"], "first_seen": today_jst()})
-            if e["title"]:
-                p["title"] = e["title"]
-            if e["published"]:
-                p["published"] = e["published"]
-
     # プレイリスト取得（カテゴリ判定）。全滅したら今回は追加しない。
     playlist_map = {}
     ok_any = False
@@ -244,6 +258,12 @@ def main():
         save_state(state)
         return
 
+    # プレイリストRSS（最近追加分のタイトル・公開日）
+    playlist_rss_map = {}
+    for pid in PLAYLISTS.values():
+        for vid, info in fetch_playlist_rss(pid).items():
+            playlist_rss_map.setdefault(vid, info)
+
     # ライブプレイリスト取得（配信判定）。取れなければ「動画だけ」を保証できないので追加しない。
     stream_ids = fetch_stream_ids()
     if stream_ids is None:
@@ -252,11 +272,45 @@ def main():
         return
     log(f"streams playlist: {len(stream_ids)} videos fetched")
 
+    # 候補: RSS新着 + pending の再判定 + プレイリスト総点検で見つけた未収録動画
+    candidates = set()
+    for e in entries:
+        if e["id"] not in known and e["id"] not in state["skipped"]:
+            candidates.add(e["id"])
+    for vid in state["pending"]:
+        if vid not in known:
+            candidates.add(vid)
+    for entries_map in playlist_map.values():
+        for vid in entries_map:
+            if vid not in known and vid not in state["skipped"]:
+                candidates.add(vid)
+    log(f"candidates: {len(candidates)}")
+    if not candidates:
+        save_state(state)
+        return
+
+    # pending に RSS 由来のタイトル・公開日を覚えておく（次回以降の判定用）
+    for vid in candidates:
+        e = rss_map.get(vid) or playlist_rss_map.get(vid)
+        if e:
+            p = state["pending"].setdefault(
+                vid, {"title": e["title"], "first_seen": today_jst()})
+            if e["title"]:
+                p["title"] = e["title"]
+            if e["published"]:
+                p["published"] = e["published"]
+
     changed_csvs = set()
     for vid in sorted(candidates):
         p = state["pending"].get(vid, {})
-        title = (rss_map.get(vid, {}).get("title") or p.get("title") or "")
-        published = (rss_map.get(vid, {}).get("published") or p.get("published") or "")
+        title = (rss_map.get(vid, {}).get("title")
+                 or playlist_rss_map.get(vid, {}).get("title")
+                 or p.get("title") or "")
+        published = (rss_map.get(vid, {}).get("published")
+                     or playlist_rss_map.get(vid, {}).get("published")
+                     or p.get("published") or "")
+        if not title:
+            title = fetch_oembed_title(vid)
         cats = [name for name, m in playlist_map.items() if vid in m]
         in_streams = vid in stream_ids
 
