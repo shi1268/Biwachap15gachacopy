@@ -5,7 +5,7 @@ name: Update gacha video CSVs
 
 on:
   schedule:
-    - cron: "23 */3 * * *"   # 3時間ごと（UTC基準、多少の遅延あり）
+    - cron: "59 14 * * *"   # 毎日23:59（JST）= 14:59 UTC（多少の遅延あり）
   workflow_dispatch:
 
 permissions:
