@@ -1,0 +1,44 @@
+name: Update gacha video CSVs
+
+# 琵琶ちゃぷの新着動画を検知して、ガチャ用CSVを自動更新する。
+# 手動実行も可能（Actions タブ -> このワークフロー -> Run workflow）。
+
+on:
+  schedule:
+    - cron: "23 */3 * * *"   # 3時間ごと（UTC基準、多少の遅延あり）
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-videos
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install yt-dlp
+        run: pip install -U yt-dlp
+
+      - name: Run updater
+        run: python scripts/update_videos.py
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "chore: 新着動画をガチャCSVに自動追加"
+            git push
+          fi
