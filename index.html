@@ -798,7 +798,7 @@ footer p{margin:4px 0}
     </div>
     <div class="mini-game-zone">
       <h3 class="mini-game-heading">🎮 ミニゲーム 🎮</h3>
-      <div class="game-button-row"><div class="game-button-line"><button class="small-btn" id="openBeamGameBtn" type="button">🎮 SBT-毒電波避けゲーム-</button><button class="small-btn" id="openYearGameBtn" type="button">🐺 琵琶ちゃぷ動画投稿年人狼</button><button class="small-btn" id="openMemoryGameBtn" type="button">🃏 動画カード神経衰弱</button><button class="small-btn" id="openCookGameBtn" type="button">🍚 炊き込みゲーム</button></div><div class="game-button-line"><button class="small-btn" id="openHomePuzzleBtn" type="button">🏠 実家再現パズル</button><button class="small-btn" type="button" data-feature-open="quiz">🧩 覆面サムネクイズ</button></div></div>
+      <div class="game-button-row"><div class="game-button-line"><button class="small-btn" id="openBeamGameBtn" type="button">🎮 SBT-毒電波避けゲーム-</button><button class="small-btn" id="openYearGameBtn" type="button">🐺 琵琶ちゃぷ動画投稿年人狼</button><button class="small-btn" id="openMemoryGameBtn" type="button">🃏 動画カード神経衰弱</button><button class="small-btn" id="openCookGameBtn" type="button">🍚 炊き込みゲーム</button></div><div class="game-button-line"><button class="small-btn" id="openHomePuzzleBtn" type="button">🏠 実家再現パズル</button><button class="small-btn" type="button" data-feature-open="quiz">🧩 覆面サムネクイズ</button><button class="small-btn" id="bcOpenBtn" type="button">🧠 脳クリッカー</button></div></div>
     </div>
   </section>
 
@@ -2306,7 +2306,7 @@ footer p{margin:4px 0}
  $c.querySelector('#newElection')?.addEventListener('click',()=>{if(videos.length<2)return;const pair=shuffle(videos.slice()).slice(0,2);electionPair=pair;$('electionArea').innerHTML=pair.map(v=>`<div class="feature-tile"><img src="${thumb(v)}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:contain"><strong>${esc(v.title)}</strong><button data-vote="${esc(v.id)}">この動画に投票！</button></div>`).join('');$('electionArea').className='feature-grid';$('electionArea').querySelectorAll('[data-vote]').forEach(b=>b.onclick=()=>{const id=b.dataset.vote;state.votes[id]=(state.votes[id]||0)+1;save(state);$('electionArea').textContent='投票ありがとう！';});});
  }
  function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
- function updateMissionBadge(){const btn=$('missionOpenBtn');if(!btn)return;const d=state.daily||{},w=state.weekly||{},dc=state.dailyMissionClaims||{},wc=state.weeklyMissionClaims||{};const dailyKeys=[['pull',1],['fav',1],['recommend',1]],weeklyKeys=[['pull',10],['fav',5],['recommend',7]];let count=0;for(const [key,max] of dailyKeys)if(Number(d[key]||0)>=max&&!(dc[today()]||[]).includes(key))count++;for(const [key,max] of weeklyKeys)if(Number(w[key]||0)>=max&&!(wc[week()]||[]).includes(key))count++;let badge=btn.querySelector('.mission-count-badge');if(count){if(!badge){badge=document.createElement('span');badge.className='mission-count-badge';btn.appendChild(badge)}badge.textContent=String(count);btn.classList.add('mission-button-glow')}else{badge?.remove();btn.classList.remove('mission-button-glow')}}
+ function updateMissionBadge(){if(state.dailyDate!==today()||state.weekDate!==week())ensure();const btn=$('missionOpenBtn');if(!btn)return;const d=state.daily||{},w=state.weekly||{},dc=state.dailyMissionClaims||{},wc=state.weeklyMissionClaims||{};const dailyKeys=[['pull',1],['fav',1],['recommend',1]],weeklyKeys=[['pull',10],['fav',5],['recommend',7]];let count=0;for(const [key,max] of dailyKeys)if(Number(d[key]||0)>=max&&!(dc[today()]||[]).includes(key))count++;for(const [key,max] of weeklyKeys)if(Number(w[key]||0)>=max&&!(wc[week()]||[]).includes(key))count++;let badge=btn.querySelector('.mission-count-badge');if(count){if(!badge){badge=document.createElement('span');badge.className='mission-count-badge';btn.appendChild(badge)}badge.textContent=String(count);btn.classList.add('mission-button-glow')}else{badge?.remove();btn.classList.remove('mission-button-glow')}}
  updateMissionBadge();setInterval(updateMissionBadge,700);
  document.querySelectorAll('[data-feature-open]').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.featureOpen;videos=allVideos();$('featureModal').classList.add('show');$('featureModal').setAttribute('aria-hidden','false');render()}));$('closeFeaturesBtn')?.addEventListener('click',()=>{$('featureModal').classList.remove('show');$('featureModal').setAttribute('aria-hidden','true')});$('featureModal')?.addEventListener('click',e=>{if(e.target.id==='featureModal'){$('featureModal').classList.remove('show');$('featureModal').setAttribute('aria-hidden','true')}});
  // お気に入り登録の成功時だけ、ミッション進捗を加算する（解除時は加算しない）。
@@ -2383,5 +2383,178 @@ footer p{margin:4px 0}
 })();
 </script>
 
+<style>
+#bcModal{position:fixed;inset:0;background:rgba(10,30,35,.55);display:none;align-items:flex-start;justify-content:center;z-index:9990;overflow-y:auto;padding:18px 10px}
+#bcModal.show{display:flex}
+.bc-panel{background:linear-gradient(180deg,#eafcff,#e6fff4);border-radius:20px;max-width:560px;width:100%;padding:18px 16px 22px;box-shadow:0 18px 50px rgba(0,40,50,.35);color:#17323a;font-family:inherit}
+.bc-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bc-head h2{margin:0;font-size:1.25rem}
+.bc-close{border:none;background:#17323a;color:#fff;border-radius:999px;width:34px;height:34px;font-size:1rem;cursor:pointer}
+.bc-stats{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.bc-stat{background:#fff;border-radius:12px;padding:7px 11px;font-weight:700;box-shadow:0 2px 0 rgba(23,50,58,.12);font-size:.92rem}
+.bc-stat small{display:block;font-weight:400;font-size:.68rem;color:#5a7680}
+.bc-brain-area{position:relative;text-align:center;padding:8px 0 2px}
+#bcBrain{border:none;background:radial-gradient(circle at 50% 42%,#fff 0%,#ffeef7 55%,#ffd9ec 100%);border-radius:50%;cursor:pointer;line-height:1;padding:18px;transition:transform .08s ease;box-shadow:0 10px 24px rgba(214,90,150,.25)}
+#bcBrain:active{transform:scale(.93)}
+#bcBrainEmoji{display:block;transition:font-size .45s ease}
+.bc-stage-name{font-weight:800;font-size:1.05rem;margin-top:6px}
+.bc-progress{height:10px;background:#d7ecec;border-radius:999px;overflow:hidden;margin:8px 6px 2px}
+.bc-progress>i{display:block;height:100%;background:linear-gradient(90deg,#37c978,#2fb9c9);border-radius:999px;transition:width .3s ease}
+.bc-next{font-size:.75rem;color:#5a7680;text-align:center}
+.bc-float{position:absolute;pointer-events:none;font-weight:800;color:#e2548f;text-shadow:0 1px 0 #fff;animation:bcFloatUp .9s ease-out forwards;font-size:1.05rem}
+@keyframes bcFloatUp{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-64px)}}
+.bc-sec{margin-top:16px;background:rgba(255,255,255,.75);border-radius:14px;padding:12px}
+.bc-sec h3{margin:0 0 8px;font-size:1rem}
+.bc-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px dashed #cfe3e0}
+.bc-row:first-of-type{border-top:none}
+.bc-row .bc-grow{flex:1;min-width:0}
+.bc-buy{border:none;border-radius:10px;background:#2fb9c9;color:#fff;font-weight:700;padding:8px 10px;cursor:pointer;white-space:nowrap}
+.bc-buy:disabled{background:#b9cfcf;cursor:not-allowed}
+.bc-claim{border:none;border-radius:10px;background:#ff9f1c;color:#fff;font-weight:700;padding:8px 10px;cursor:pointer;white-space:nowrap}
+.bc-claim:disabled{background:#d8d8d8;cursor:not-allowed}
+.bc-muted{font-size:.78rem;color:#5a7680}
+.bc-vcard{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:12px;padding:9px;margin-top:8px}
+.bc-vcard img{width:118px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#dfe}
+.bc-vtitle{font-size:.85rem;font-weight:700;line-height:1.35}
+.bc-badge{display:inline-block;background:#e2548f;color:#fff;border-radius:999px;font-size:.65rem;padding:2px 7px;margin-right:4px;vertical-align:1px}
+.bc-badge.osusume{background:#ff9f1c}
+.bc-watch{display:inline-block;margin-top:6px;background:#e2548f;color:#fff;text-decoration:none;font-weight:700;border-radius:9px;padding:7px 11px;font-size:.85rem}
+.bc-titles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px}
+.bc-title{background:#fff;border-radius:10px;padding:8px;font-size:.8rem}
+.bc-title.locked{opacity:.45}
+.bc-title b{display:block;font-size:.85rem}
+.bc-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#17323a;color:#fff;padding:10px 16px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:all .25s ease;z-index:9995;max-width:92vw;text-align:center}
+.bc-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#bcOpenBtn{position:relative}
+.bc-dot{position:absolute;top:-6px;right:-6px;background:#e32636;color:#fff;border-radius:999px;font-size:.62rem;min-width:17px;height:17px;line-height:17px;text-align:center;font-weight:800;padding:0 3px}
+.bc-offline{background:#fff7d6;border:1px solid #f0d060;border-radius:10px;padding:8px 10px;font-size:.85rem;margin-top:10px;display:none}
+</style>
+<div id="bcModal" aria-hidden="true">
+  <div class="bc-panel">
+    <div class="bc-head">
+      <h2>🧠 脳クリッカー</h2>
+      <div>
+        <button class="bc-close" id="bcMuteBtn" type="button" title="効果音オン/オフ">🔊</button>
+        <button class="bc-close" id="bcCloseBtn" type="button">✕</button>
+      </div>
+    </div>
+    <div class="bc-offline" id="bcOffline"></div>
+    <div class="bc-stats">
+      <div class="bc-stat"><small>ちゃぷ</small><span id="bcChapu">0</span></div>
+      <div class="bc-stat"><small>毎秒</small><span id="bcPerSec">0</span></div>
+      <div class="bc-stat"><small>1クリック</small><span id="bcClickPower">1</span></div>
+    </div>
+    <div class="bc-brain-area" id="bcBrainArea">
+      <button id="bcBrain" type="button" aria-label="脳をクリック"><span id="bcBrainEmoji">🧠</span></button>
+      <div class="bc-stage-name" id="bcStageName">たね脳</div>
+      <div class="bc-progress"><i id="bcProgressBar"></i></div>
+      <div class="bc-next" id="bcNextText"></div>
+    </div>
+
+    <div class="bc-sec">
+      <h3>🎬 動画ボーナス</h3>
+      <div class="bc-muted">琵琶ちゃぷの動画を観ると、脳に栄養が届いて ちゃぷ がドッと増える。未視聴は3倍、今日のおすすめはさらに1.5倍。</div>
+      <div id="bcOsusume"></div>
+      <div style="margin-top:9px"><button class="bc-buy" id="bcDrawBtn" type="button">🎲 動画を1本引く</button></div>
+      <div id="bcDrawn"></div>
+    </div>
+
+    <div class="bc-sec">
+      <h3>🏢 設備（ちゃぷで購入）</h3>
+      <div id="bcFacilities"></div>
+      <div class="bc-row"><div class="bc-grow"><b>🗣️ なな湖のツッコミ</b><div class="bc-muted">1クリックの ちゃぷ が増える（ちゃぷで強化）</div></div><span class="bc-muted" id="bcClickLv"></span><button class="bc-buy" id="bcClickBuy" type="button"></button></div>
+    </div>
+
+    <div class="bc-sec">
+      <h3>📅 ミッション（報酬：ガチャコイン）</h3>
+      <div class="bc-muted">報酬のガチャコインは、サイトのガチャで使えるコインにそのまま入るよ。称号の獲得でももらえるよ。</div>
+      <div class="bc-muted" style="margin-top:6px">デイリー（毎日リセット）</div>
+      <div id="bcMissionsD"></div>
+      <div class="bc-muted" style="margin-top:8px">ウィークリー（月曜リセット）</div>
+      <div id="bcMissionsW"></div>
+    </div>
+
+    <div class="bc-sec">
+      <h3>🏆 称号</h3>
+      <div class="bc-titles" id="bcTitles"></div>
+    </div>
+  </div>
+</div>
+<div class="bc-toast" id="bcToast"></div>
+<script>
+(()=>{ 'use strict';
+const KEY='biwachapBrainClicker_v1';
+const $=id=>document.getElementById(id);
+const STAGES=[['たね脳',0,48],['めばえ脳',50,60],['ちび脳',150,72],['ちびぷる脳',450,84],['ふつう脳',1350,98],['ぷるぷる脳',4000,112],['むちむち脳',12000,126],['キラキラ脳',36000,142],['つやつや脳',110000,158],['ムキムキ脳',330000,176],['わくわく脳',1000000,196],['ちゃぷちゃぷ脳',3000000,216],['どっしり脳',9000000,240],['きらめき銀河脳',27000000,268],['銀河脳',81000000,300]];
+const FACILITIES=[['sashiire','🍙 先輩の差し入れ',100,0.5],['kaigi','🗒️ 企画会議室',600,2],['henshu','🎬 編集ブース',3500,9],['haishin','📡 配信機材セット',20000,40],['office','🪑 オフィスNの机',120000,180],['soukai','🏛️ 株主総会ホール',700000,850]];
+const MD=[['d_click','脳を100回クリック','clicks',100,200],['d_earn','ちゃぷを500ためる','earned',500,200],['d_video','動画ボーナスを1回受ける','videoBonus',1,300]];
+const MW=[['w_click','脳を1,000回クリック','clicks',1000,800],['w_video','動画ボーナスを5回受ける','videoBonus',5,1000],['w_buy','設備を3つ買う','buys',3,800]];
+const TITLES=[['t_stage0','はじめのちゃぷ','脳を育て始めた','stage',0,100],['t_stage4','脳の飼い主','ふつう脳に成長','stage',4,300],['t_stage7','ひらめき上手','キラキラ脳に成長','stage',7,500],['t_stage9','脳トレ番長','ムキムキ脳に成長','stage',9,800],['t_stage11','湖の主','ちゃぷちゃぷ脳に成長','stage',11,1200],['t_stage14','銀河脳の持ち主','銀河脳に成長','stage',14,2000],['t_click100','ちゃぷ入門','通算100回クリック','clicks',100,100],['t_click1000','クリック職人','通算1,000回クリック','clicks',1000,300],['t_click5000','指の化身','通算5,000回クリック','clicks',5000,600],['t_click20000','ちゃぷの申し子','通算20,000回クリック','clicks',20000,1200],['t_vid1','はじめての栄養','動画ボーナス1回','videos',1,150],['t_vid5','動画で脳育ち','動画ボーナス5回','videos',5,300],['t_vid15','琵琶ちゃぷ通','動画ボーナス15回','videos',15,600],['t_vid30','アーカイブの旅人','動画ボーナス30回','videos',30,1000],['t_vid60','生ける年表','動画ボーナス60回','videos',60,1500],['t_fac1','オフィス開き','設備を初めて買う','facilities',1,150],['t_fac10','設備投資家','設備を合計10個買う','facilities',10,500],['t_fac20','オフィスN支店長','設備を合計20個買う','facilities',20,800],['t_chapu1m','百万ちゃぷ','累計100万ちゃぷ','totalChapu',1000000,800],['t_chapu10m','脳の実業家','累計1,000万ちゃぷ','totalChapu',10000000,1500]];
+const jstDate=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'});
+const weekKey=()=>{const d=new Date(jstDate()+'T00:00:00');const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.toLocaleDateString('sv-SE');};
+const fmt=n=>{n=Math.floor(n);if(n>=1e8)return (n/1e8).toFixed(2).replace(/\.?0+$/,'')+'億';if(n>=1e4)return (n/1e4).toFixed(1).replace(/\.0$/,'')+'万';return n.toLocaleString('ja-JP');};
+const def=()=>({v:1,chapu:0,totalChapu:0,totalCoins:0,clicks:0,videosWatched:0,facilities:{},clickLevel:0,watched:[],titles:[],muted:false,drawnId:'',daily:{date:jstDate(),clicks:0,earned:0,videoBonus:0,claims:[]},weekly:{week:weekKey(),clicks:0,videoBonus:0,buys:0,claims:[]},lastTime:Date.now(),offlineGain:0});
+let s;try{s=Object.assign(def(),JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(_){s=def();}
+if(!s.daily||typeof s.daily!=='object')s.daily=def().daily;
+if(!s.weekly||typeof s.weekly!=='object')s.weekly=def().weekly;
+const save=()=>{s.lastTime=Date.now();try{localStorage.setItem(KEY,JSON.stringify(s));}catch(_){}};
+const roll=()=>{if(s.daily.date!==jstDate())s.daily={date:jstDate(),clicks:0,earned:0,videoBonus:0,claims:[]};if(s.weekly.week!==weekKey())s.weekly={week:weekKey(),clicks:0,videoBonus:0,buys:0,claims:[]};};
+const stageIdx=()=>{let i=0;STAGES.forEach((st,ix)=>{if(s.totalChapu>=st[1])i=ix;});return i;};
+const perSec=()=>FACILITIES.reduce((a,f)=>a+(s.facilities[f[0]]||0)*f[3],0);
+const clickPower=()=>1+s.clickLevel;
+const facCost=f=>Math.ceil(f[2]*Math.pow(1.15,s.facilities[f[0]]||0));
+const clickCost=()=>Math.floor(80*Math.pow(3.2,s.clickLevel));
+const facTotal=()=>Object.values(s.facilities).reduce((a,b)=>a+b,0);
+/* 効果音（WebAudio合成） */
+let AC=null;const tone=(fr,t0,dur,type='sine',vol=.16)=>{if(s.muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=fr;g.gain.setValueAtTime(vol,AC.currentTime+t0);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t0+dur);o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t0);o.stop(AC.currentTime+t0+dur);}catch(_){}};
+const seClick=()=>tone(520+Math.random()*160,0,.09,'triangle',.12);
+const seBuy=()=>{tone(660,0,.1,'square',.08);tone(880,.08,.14,'square',.08);};
+const seClaim=()=>{[523,659,784].forEach((f,i)=>tone(f,i*.09,.16,'triangle',.13));};
+const seStage=()=>{[523,659,784,1046,1318].forEach((f,i)=>tone(f,i*.1,.22,'triangle',.14));};
+const seBonus=()=>{[784,988,1175,1568].forEach((f,i)=>tone(f,i*.07,.18,'sine',.13));};
+let toastTimer=null;const toast=msg=>{const t=$('bcToast');if(!t)return;t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600);};
+const awardCoins=(n,reason)=>{try{window.biwachapAwardCoins?.(n,reason);}catch(_){}};
+const checkTitles=()=>{const vals={stage:stageIdx(),clicks:s.clicks,videos:s.videosWatched,facilities:facTotal(),totalChapu:s.totalChapu};TITLES.forEach(t=>{if(!s.titles.includes(t[0])&&vals[t[3]]>=t[4]){s.titles.push(t[0]);s.totalCoins=(s.totalCoins||0)+t[5];awardCoins(t[5],'脳クリッカー称号「'+t[1]+'」');toast('🏆 称号「'+t[1]+'」獲得！ ガチャコイン +'+t[5]);seClaim();}});};
+const videoPool=()=>{let a=[];try{a=window.biwachapGetAllVideos?.()||[];}catch(_){}if(!Array.isArray(a)||!a.length){const map=new Map();document.querySelectorAll('.video-card').forEach(c=>{const l=c.querySelector('.watch');if(!l||!l.dataset.videoId)return;map.set(l.dataset.videoId,{id:l.dataset.videoId,title:c.querySelector('.video-title')?.textContent||'動画',url:l.href,genre:c.querySelector('.genre-tag')?.textContent||'',platform:l.href.includes('nicovideo')?'niconico':'youtube'});});a=[...map.values()];}return a.filter(v=>v.platform==='youtube'||/youtube\.com|youtu\.be/.test(v.url||''));};
+const osusumeId=()=>document.querySelector('#dailyRecommendation a.watch')?.dataset.videoId||'';
+const bonusFor=v=>{let b=50+stageIdx()*25+perSec()*30;let tags='';if(!s.watched.includes(v.id)){b*=3;tags='未視聴3倍！';}if(v.id&&v.id===osusumeId()){b*=1.5;tags+=' おすすめ1.5倍！';}return{amount:Math.floor(b),tags};};
+const vcard=(v,btnLabel)=>{const unwatched=!s.watched.includes(v.id);const isO=v.id===osusumeId();return '<div class="bc-vcard"><img src="https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg" alt="" loading="lazy"><div class="bc-grow"><div class="bc-vtitle">'+(isO?'<span class="bc-badge osusume">今日のおすすめ</span>':'')+(unwatched?'<span class="bc-badge">未視聴</span>':'')+v.title.replace(/</g,'&lt;')+'</div><div class="bc-muted">'+(v.genre||'')+'</div><a class="bc-watch" href="'+v.url+'" target="_blank" rel="noopener" data-bc-watch="'+v.id+'">'+btnLabel+'</a></div></div>';};
+let lastStage=stageIdx();
+const render=()=>{roll();const idx=stageIdx();$('bcChapu').textContent=fmt(s.chapu);$('bcPerSec').textContent=(perSec()<10?(Math.round(perSec()*10)/10).toString():fmt(perSec()))+'/秒';$('bcClickPower').textContent=fmt(clickPower());$('bcBrainEmoji').style.fontSize=STAGES[idx][2]+'px';$('bcStageName').textContent='第'+(idx+1)+'形態：'+STAGES[idx][0];const next=STAGES[idx+1];if(next){const prev=STAGES[idx][1];$('bcProgressBar').style.width=Math.min(100,(s.totalChapu-prev)/(next[1]-prev)*100)+'%';$('bcNextText').textContent='次の進化「'+next[0]+'」まで あと '+fmt(next[1]-s.totalChapu)+' ちゃぷ';}else{$('bcProgressBar').style.width='100%';$('bcNextText').textContent='最終形態に到達！';}
+$('bcFacilities').innerHTML=FACILITIES.map(f=>{const own=s.facilities[f[0]]||0,cost=facCost(f);return '<div class="bc-row"><div class="bc-grow"><b>'+f[1]+'</b> <span class="bc-muted">×'+own+'</span><div class="bc-muted">毎秒 +'+f[3]+' ちゃぷ</div></div><button class="bc-buy" data-bc-fac="'+f[0]+'" '+(s.chapu<cost?'disabled':'')+'>'+fmt(cost)+' ちゃぷ</button></div>';}).join('');
+$('bcClickLv').textContent='Lv.'+s.clickLevel;$('bcClickBuy').textContent='強化 '+fmt(clickCost())+' ちゃぷ';$('bcClickBuy').disabled=s.chapu<clickCost();
+const mrow=(m,prog,claimed,scope)=>{const done=prog>=m[3];return '<div class="bc-row"><div class="bc-grow"><b>'+m[1]+'</b><div class="bc-muted">'+fmt(Math.min(prog,m[3]))+' / '+fmt(m[3])+' ・ 報酬：ガチャコイン '+m[4]+'</div></div>'+(claimed?'<span class="bc-muted">受取済み</span>':'<button class="bc-claim" data-bc-claim="'+scope+':'+m[0]+'" '+(done?'':'disabled')+'>受け取る</button>')+'</div>';};
+$('bcMissionsD').innerHTML=MD.map(m=>mrow(m,s.daily[m[2]],s.daily.claims.includes(m[0]),'d')).join('');
+$('bcMissionsW').innerHTML=MW.map(m=>mrow(m,s.weekly[m[2]],s.weekly.claims.includes(m[0]),'w')).join('');
+$('bcTitles').innerHTML=TITLES.map(t=>{const has=s.titles.includes(t[0]);return '<div class="bc-title'+(has?'':' locked')+'"><b>'+(has?'🏆 ':'🔒 ')+t[1]+'</b>'+t[2]+'<div class="bc-muted">報酬：ガチャコイン '+t[5]+'</div></div>';}).join('');
+const pool=videoPool();const oid=osusumeId();const ov=pool.find(v=>v.id===oid);$('bcOsusume').innerHTML=ov?vcard(ov,'▶ 観てボーナスGET'):'';
+const dv=pool.find(v=>v.id===s.drawnId);$('bcDrawn').innerHTML=dv?vcard(dv,'▶ 観てボーナスGET'):'';
+$('bcMuteBtn').textContent=s.muted?'🔇':'🔊';
+const claimable=MD.filter(m=>s.daily[m[2]]>=m[3]&&!s.daily.claims.includes(m[0])).length+MW.filter(m=>s.weekly[m[2]]>=m[3]&&!s.weekly.claims.includes(m[0])).length;const btn=$('bcOpenBtn');if(btn){let d=btn.querySelector('.bc-dot');if(claimable){if(!d){d=document.createElement('span');d.className='bc-dot';btn.appendChild(d);}d.textContent=String(claimable);}else d?.remove();}
+if(s.offlineGain>0){const o=$('bcOffline');o.style.display='block';o.textContent='おかえりなさい！ いない間に脳が '+fmt(s.offlineGain)+' ちゃぷ 集めてたよ。';}
+};
+const earn=n=>{s.chapu+=n;s.totalChapu+=n;s.daily.earned+=n;const ni=stageIdx();if(ni>lastStage){lastStage=ni;toast('🎉 脳が「'+STAGES[ni][0]+'」に進化！');seStage();}checkTitles();};
+/* 初期化：オフライン収益 */
+roll();const elapsed=Math.floor((Date.now()-(s.lastTime||Date.now()))/1000);if(elapsed>60&&perSec()>0){const gain=Math.floor(perSec()*Math.min(elapsed,8*3600));if(gain>0){s.chapu+=gain;s.totalChapu+=gain;s.offlineGain=gain;lastStage=stageIdx();}}
+save();
+const openModal=()=>{render();$('bcModal').classList.add('show');$('bcModal').setAttribute('aria-hidden','false');};
+const closeModal=()=>{$('bcModal').classList.remove('show');$('bcModal').setAttribute('aria-hidden','true');save();};
+$('bcOpenBtn')?.addEventListener('click',openModal);
+$('bcCloseBtn')?.addEventListener('click',closeModal);
+$('bcModal')?.addEventListener('click',e=>{if(e.target.id==='bcModal')closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+$('bcMuteBtn')?.addEventListener('click',()=>{s.muted=!s.muted;save();render();});
+$('bcBrain')?.addEventListener('click',e=>{roll();const p=clickPower();earn(p);s.clicks++;s.daily.clicks++;s.weekly.clicks++;seClick();const area=$('bcBrainArea');const f=document.createElement('span');f.className='bc-float';f.textContent='+'+fmt(p);f.style.left=(38+Math.random()*24)+'%';f.style.top='30%';area.appendChild(f);setTimeout(()=>f.remove(),950);render();});
+$('bcClickBuy')?.addEventListener('click',()=>{const c=clickCost();if(s.chapu<c)return;s.chapu-=c;s.clickLevel++;seBuy();render();save();});
+$('bcFacilities')?.addEventListener('click',e=>{const b=e.target.closest('[data-bc-fac]');if(!b)return;const f=FACILITIES.find(x=>x[0]===b.dataset.bcFac);const c=facCost(f);if(s.chapu<c)return;s.chapu-=c;s.facilities[f[0]]=(s.facilities[f[0]]||0)+1;s.weekly.buys++;seBuy();checkTitles();render();save();});
+const claim=(scope,id)=>{const list=scope==='d'?MD:MW;const m=list.find(x=>x[0]===id);if(!m)return;const st=scope==='d'?s.daily:s.weekly;if(st.claims.includes(id)||st[m[2]]<m[3])return;st.claims.push(id);s.totalCoins=(s.totalCoins||0)+m[4];awardCoins(m[4],'脳クリッカー：ミッション達成');seClaim();toast('🪙 ガチャコイン +'+m[4]+' GET！');checkTitles();render();save();};
+document.addEventListener('click',e=>{const c=e.target.closest('[data-bc-claim]');if(c){const [scope,id]=c.dataset.bcClaim.split(':');claim(scope,id);}const w=e.target.closest('[data-bc-watch]');if(w){const pool=videoPool();const v=pool.find(x=>x.id===w.dataset.bcWatch);if(v){const b=bonusFor(v);earn(b.amount);if(!s.watched.includes(v.id))s.watched.push(v.id);s.videosWatched++;s.daily.videoBonus++;s.weekly.videoBonus++;seBonus();toast('🎬 動画ボーナス +'+fmt(b.amount)+' ちゃぷ！ '+b.tags);render();save();}}});
+$('bcDrawBtn')?.addEventListener('click',()=>{const pool=videoPool();if(!pool.length){toast('動画リストの読み込み中…少し待ってね');return;}const un=pool.filter(v=>!s.watched.includes(v.id));const src=un.length&&Math.random()<0.7?un:pool;const v=src[Math.floor(Math.random()*src.length)];s.drawnId=v.id;seClick();render();save();});
+setInterval(()=>{roll();if(perSec()>0){earn(perSec()/4);}render();},250);
+setInterval(save,5000);
+window.addEventListener('beforeunload',save);
+render();
+})();
+</script>
 </body>
 </html>
