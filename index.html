@@ -784,6 +784,14 @@ footer p{margin:4px 0}
       <div class="machine-label">🧠 BIWACHAP GACHA MACHINE 🧠 <button class="small-btn" type="button" data-feature-open="mission" id="missionOpenBtn">📅 ミッション</button> <button class="small-btn" type="button" data-feature-open="profile">👤 琵琶ちゃぱー(琵琶ちゃぱー?)プロフィール</button> <button class="small-btn nusuke-open-btn" type="button" id="openNusukeExam">📘 ぬーすけ先輩試験</button></div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><div class="counter" id="totalCounter">登録動画：-- 本</div><div class="counter" id="remainingCounter">残り動画：-- 本</div><div class="coin-counter" id="coinCounter">🪙 0 コイン</div><button class="small-btn" id="collectionBtn" type="button">📚 動画カード図鑑</button><button class="small-btn" id="titlesBtn" type="button">🏆 獲得した称号</button><button class="small-btn" id="resetGachaBtn" type="button">↻ ガチャをリセット</button></div>
     </div>
+    <div class="reset-note">↻ ガチャをリセットすると、引き直した動画の図鑑レアリティが上がることがあるよ（周回で図鑑が育ちます）</div>
+    <div class="first-guide" id="firstGuide">
+      <p>🎰 <strong>単発は無料！</strong> まずは1回引いてみよう</p>
+      <p>🪙 動画を観たり、ミニゲームで遊ぶと<strong>コイン</strong>がたまるよ</p>
+      <p>📚 <strong>1,500コインで10連</strong>！ 図鑑と称号を集めよう</p>
+      <button class="small-btn" id="guideCloseBtn" type="button">わかった！</button>
+    </div>
+    <button class="small-btn guide-reopen" id="guideOpenBtn" type="button" hidden>❓ 遊び方</button>
     <div class="buttons">
       <button class="gacha-btn" id="singleBtn" disabled>
         <span class="big">🎰 単発ガチャ</span><span class="small">1回引く / 無料！</span>
@@ -796,6 +804,7 @@ footer p{margin:4px 0}
       <div class="share-actions-group"><button class="small-btn" id="shareResultBtn" disabled>𝕏 結果をXでシェア</button><button class="small-btn" id="shareImageBtn" disabled>🖼️ 結果画像を保存</button></div>
       <div class="machine-notes">※重複なしで抽選します。引いた動画はリセットするまで再登場しません。<br>お気に入り・未視聴リストはこのブラウザ内に保存されます。</div>
     </div>
+    <button class="mission-progress" id="missionProgressBar" type="button"><span id="mpLabel">📅 今日のミッション</span><span class="mp-track"><i id="mpFill"></i></span><span id="mpCount">0 / 3</span></button>
     <div class="mini-game-zone">
       <h3 class="mini-game-heading">🎮 ミニゲーム 🎮</h3>
       <div class="game-button-row"><div class="game-button-line"><button class="small-btn" id="openBeamGameBtn" type="button">🎮 SBT-毒電波避けゲーム-</button><button class="small-btn" id="openYearGameBtn" type="button">🐺 琵琶ちゃぷ動画投稿年人狼</button><button class="small-btn" id="openMemoryGameBtn" type="button">🃏 動画カード神経衰弱</button><button class="small-btn" id="openCookGameBtn" type="button">🍚 炊き込みゲーム</button></div><div class="game-button-line"><button class="small-btn" id="openHomePuzzleBtn" type="button">🏠 実家再現パズル</button><button class="small-btn" type="button" data-feature-open="quiz">🧩 覆面サムネクイズ</button><button class="small-btn" id="bcOpenBtn" type="button">🧠 脳クリッカー</button></div></div>
@@ -1127,6 +1136,7 @@ footer p{margin:4px 0}
     return "UR";
   }
 
+  const NICO_PLACEHOLDER = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#252525"/><text x="320" y="165" font-size="46" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="bold">ニコニコ動画</text><text x="320" y="225" font-size="27" text-anchor="middle" fill="#cccccc" font-family="sans-serif">▶ 動画サイトで観る</text></svg>`);
   function renderCard(video, index, favoriteContext = false, noAnimation = false) {
     const fav = isFavorite(video.id);
     const unviewed = isUnviewed(video.id);
@@ -1149,7 +1159,7 @@ footer p{margin:4px 0}
         <p class="video-title">${escapeHtml(video.title)}</p>
         ${video.duration ? `<div class="video-duration">⏱ 動画時間：${escapeHtml(video.duration)}</div>` : `<div class="video-duration is-unknown">⏱ 動画時間：未登録</div>`}
         <div class="card-actions">
-          <a class="watch" data-video-id="${escapeHtml(video.id)}" href="${escapeHtml(video.url)}" target="_blank" rel="noopener noreferrer">▶ 動画サイトで観る（+1,500コイン）</a>
+          <a class="watch" data-video-id="${escapeHtml(video.id)}" href="${escapeHtml(video.url)}" target="_blank" rel="noopener noreferrer">▶ 動画サイトで観る${localStorage.getItem("biwachapGachaFirstWatchReward_v1") ? "" : "（初回のみ+1,500コイン）"}</a>
           <button class="favorite ${fav ? "is-fav" : ""}" type="button" aria-pressed="${fav}">${fav ? "♥ これ好き" : "♡ これ好き"}</button>
           <button class="favorite unviewed-toggle ${unviewed ? "is-fav" : ""}" type="button" aria-pressed="${unviewed}">${unviewed ? "✓ 未視聴" : "+ 未視聴"}</button>
         </div>
@@ -1157,9 +1167,9 @@ footer p{margin:4px 0}
       </div>`;
     const img = card.querySelector("img");
     img.addEventListener("error", () => {
+      img.onerror = () => { img.onerror = null; img.src = NICO_PLACEHOLDER; };
       if (video.platform !== "niconico") img.src = `https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`;
-      else img.style.visibility = "hidden";
-      img.onerror = () => { img.style.visibility = "hidden"; };
+      else { img.onerror = null; img.src = NICO_PLACEHOLDER; }
     }, { once: true });
     card.querySelector(".favorite").addEventListener("click", event => { event.stopPropagation(); toggleFavorite(video); });
     card.querySelector(".unviewed-toggle").addEventListener("click", event => { event.stopPropagation(); toggleUnviewed(video); });
@@ -1193,7 +1203,7 @@ footer p{margin:4px 0}
     if (!list.length) { el.innerHTML = `<p class="csv-help">${emptyText}</p>`; return; }
     list.forEach((v, index) => {
       const row = document.createElement("div"); row.className = "list-row"; row.draggable = true; row.dataset.videoId = v.id;
-      row.innerHTML = `<img src="${thumbUrl(v)}" alt="" loading="lazy"><span class="list-title">${escapeHtml(v.title)}</span><a href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer">開く ↗</a><div class="list-reorder"><button class="small-btn move-up" type="button" aria-label="${escapeHtml(v.title)}を上へ" ${index===0?"disabled":""}>↑</button><button class="small-btn move-down" type="button" aria-label="${escapeHtml(v.title)}を下へ" ${index===list.length-1?"disabled":""}>↓</button></div><button class="small-btn remove-list-item" type="button" aria-label="${escapeHtml(v.title)}をリストから削除">削除</button>`;
+      row.innerHTML = `<img src="${thumbUrl(v)}" alt="" loading="lazy"><span class="list-title">${escapeHtml(v.title)}</span><a ${elementId === "unviewedList" ? `class="watch" data-video-id="${escapeHtml(v.id)}" ` : ""}href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer">開く ↗</a><div class="list-reorder"><button class="small-btn move-up" type="button" aria-label="${escapeHtml(v.title)}を上へ" ${index===0?"disabled":""}>↑</button><button class="small-btn move-down" type="button" aria-label="${escapeHtml(v.title)}を下へ" ${index===list.length-1?"disabled":""}>↓</button></div><button class="small-btn remove-list-item" type="button" aria-label="${escapeHtml(v.title)}をリストから削除">削除</button>`;
       const storageKey = elementId === "favoritesList" ? STORAGE.favorites : STORAGE.unviewed;
       const rerender = () => elementId === "favoritesList" ? renderFavorites() : renderUnviewed();
       const move = direction => {
@@ -1358,12 +1368,30 @@ footer p{margin:4px 0}
     for(let i=0;i<str.length;i++){hash^=str.charCodeAt(i);hash=Math.imul(hash,16777619);}
     return sorted[(hash>>>0)%sorted.length];
   }
+  function dailyHookText(v){
+    const m=String(v.date||"").match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+    if(!m) return "";
+    const y=+m[1],mo=+m[2],d=+m[3];
+    const now=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Tokyo"}));
+    const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    const posted=new Date(y,mo-1,d);
+    const days=Math.floor((today-posted)/86400000);
+    if(days<0) return "";
+    if(mo===now.getMonth()+1 && d===now.getDate() && y<now.getFullYear()) return `🎂 ${now.getFullYear()-y}年前の今日に投稿された動画！`;
+    if(days===0) return "🆕 今日投稿されたばかりの動画！";
+    if(days<=30) return `🆕 ${days}日前に投稿された動画！`;
+    const years=Math.floor(days/365);
+    if(years>=1) return `📼 約${years}年前の動画（${y}年投稿）`;
+    return `📅 投稿から${days}日目の一本`;
+  }
   function renderDailyRecommendation(noAnimation = false) {
     const el=$("dailyRecommendation");if(!el)return;
     const dateLabel=new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());$("dailyDate").textContent=`${dateLabel} (日本時間)`;
     const v=dailyPick(videos);el.innerHTML="";
     if(!v){el.innerHTML='<div class="empty">CSVを読み込むと今日のおすすめが表示されます。</div>';return;}
     el.appendChild(renderCard(v,0,false,noAnimation));
+    const hookText=dailyHookText(v);
+    if(hookText){const h=document.createElement("div");h.className="daily-hook";h.textContent=hookText;const body=el.querySelector(".video-card .card-body");if(body)body.prepend(h);}
   }
   function checkAudioAchievement() {
     const bgm=Number($("bgmVolume")?.value), se=Number($("seVolume")?.value);
@@ -1463,6 +1491,7 @@ footer p{margin:4px 0}
   function getCoins(){return Math.max(0, Number(readStorage(STORAGE.coins,0))||0);}
   function setCoins(n){writeStorage(STORAGE.coins,Math.max(0,Math.floor(n)));updateCoinCounter();}
   window.biwachapAwardCoins=(amount,label)=>{setCoins(getCoins()+Math.max(0,Math.floor(amount)));showToast(`🪙 ${amount}コイン獲得！ ${label||"ゲーム報酬"}`);};
+  window.biwachapSpendCoins=(amount,label)=>{amount=Math.max(0,Math.floor(amount));if(getCoins()<amount)return false;setCoins(getCoins()-amount);showToast(`🪙 ${amount}コイン使ったよ ${label||""}`);return true;};
   window.biwachapGetVideos=()=>videos.map(v=>({...v}));
   window.biwachapPlayGameSE=(file,multiplier=1)=>{try{const a=new Audio('./'+file);a.volume=Math.min(1,Number($('seVolume')?.value??0.2)*multiplier);a.play().catch(()=>{});}catch(_){}};
   window.biwachapGetCoins=()=>getCoins();
@@ -1861,7 +1890,10 @@ footer p{margin:4px 0}
     const suffix = `\n\n↓ガチャはこちらから↓\n${X_SHARE_SITE_URL}\n\n${X_SHARE_HASHTAG}`;
     // 10連は全10本のタイトル・URLを並べると投稿上限を超えやすいため、短い結果報告にする。
     // 単発は動画タイトルとURLを載せる。
-    const entries = isTenPull ? [] : [`・${latestResults[0].title}\n${latestResults[0].url}`];
+    const rarityRank = {LR:5, UR:4, SR:3, R:2, N:1};
+    const entries = isTenPull
+      ? (()=>{ const best=[...latestResults].sort((a,b)=>(rarityRank[b.rarity]||0)-(rarityRank[a.rarity]||0))[0]; return best ? [`✨ イチオシ：${best.title}\n${best.url}`] : []; })()
+      : [`・${latestResults[0].title}\n${latestResults[0].url}`];
     const text = fitXPost(base, entries, suffix);
     openXComposer(text);
   }
@@ -1985,12 +2017,20 @@ footer p{margin:4px 0}
       {name:"niconico_game_videos.csv", genre:"game"},
       {name:"niconico_talk_videos.csv", genre:"talk"}
     ];
+    const CSV_CACHE_TTL = 30 * 60 * 1000;
+    async function fetchCsvCached(name){
+      const key = "biwachapCsvCache_v1:" + name;
+      try { const hit = JSON.parse(sessionStorage.getItem(key) || "null"); if (hit && Date.now() - hit.t < CSV_CACHE_TTL) return hit.text; } catch(_) {}
+      const response = await fetch("./" + name, {cache:"no-store"});
+      if (!response.ok) throw new Error("見つかりません");
+      const text = await response.text();
+      try { sessionStorage.setItem(key, JSON.stringify({t:Date.now(), text})); } catch(_) {}
+      return text;
+    }
     const cutinOutcomePromise = loadCutinCSV();
     const outcomes = await Promise.all(csvFiles.map(async file => {
       try {
-        const response = await fetch("./" + file.name, {cache:"no-store"});
-        if (!response.ok) throw new Error("見つかりません");
-        const added = await loadCSVText(await response.text(), file.name);
+        const added = await loadCSVText(await fetchCsvCached(file.name), file.name);
         return `${file.name}: ${added}本追加`;
       } catch (_) { return `${file.name}: 未読込`; }
     }));
@@ -2302,11 +2342,11 @@ footer p{margin:4px 0}
  $c.querySelector('#titleChoiceOverlay')?.addEventListener('click',e=>{if(e.target.id==='titleChoiceOverlay')e.currentTarget.classList.remove('open')});
  $c.querySelectorAll('[data-equip-title]').forEach(b=>b.addEventListener('click',()=>{state.equipped=b.dataset.equipTitle;save(state);render()}));
  document.querySelector('#featureModal #saveProfileImage')?.addEventListener('click',saveProfileImage);document.querySelector('#featureModal #shareProfileX')?.addEventListener('click',shareProfileX);
- const startQuiz=()=>{const pool=videos.filter(v=>['challenge','game','talk'].includes(v.genreType));if(!pool.length){$('quizArea').textContent='動画データを読み込めませんでした。';return}const last=quizVideo?.id;let candidates=pool.filter(v=>v.id!==last);if(!candidates.length)candidates=pool;const v=candidates[Math.floor(Math.random()*candidates.length)],genre=v.genreType;quizVideo=v;const same=shuffle(pool.filter(x=>x.id!==v.id&&x.genreType===genre)).slice(0,3);if(same.length<3){$('quizArea').textContent='同じジャンルの選択肢が不足しています。';return}const choices=shuffle([v,...same]);const holes=[];for(let i=0;i<10;i++)holes.push({x:5+Math.random()*90,y:5+Math.random()*90,r:4.1});const circles=holes.map(h=>`<circle cx="${h.x.toFixed(1)}" cy="${h.y.toFixed(1)}" r="${h.r}" fill="black"/>`).join('');const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 56.25" preserveAspectRatio="none"><defs><mask id="m"><rect width="100" height="56.25" fill="white"/>${circles}</mask></defs><rect width="100" height="56.25" fill="#02040a" mask="url(#m)"/></svg>`;const cover='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);const streak=Number(state.quizStreak||0),level=streak>=30?3:streak>=20?2:streak>=10?1:0;$('quizArea').innerHTML=`<div class="feature-tile"><div class="mosaic-frame"><img src="${thumb(v)}" alt="一部だけ見えるサムネイル"><img class="mosaic-cover" id="quizMask" src="${cover}" alt="黒いマスク"><div class="quiz-image-warning">この画像は触らないように！<br>（画像をドラッグして答えを覗くズルが過去に発生しています。）</div></div><div class="quiz-streak level-${level}" id="quizStreakLive">連続正解：${streak}回目</div><div class="quiz-question-row"><div class="feature-question">この動画のタイトルは？</div><div id="quizFeedback" class="quiz-feedback"></div><button class="small-btn" id="nextMaskQuestion">別の問題を表示</button></div><div class="feature-options quiz-options">${choices.map(x=>`<button data-answer="${esc(x.id)}">${esc(x.title)}</button>`).join('')}</div></div>`;$('nextMaskQuestion').onclick=startQuiz;$('quizArea').querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{if($('quizFeedback').textContent)return;const ok=b.dataset.answer===v.id;const all=$('quizArea').querySelectorAll('[data-answer]');$('quizMask')?.remove();all.forEach(x=>{x.disabled=true;if(x.dataset.answer===v.id)x.classList.add('correct-answer');if(x===b&&!ok)x.classList.add('wrong-answer')});const sound=new Audio(ok?'se-mask_ok.mp3':'se-mask_ng.mp3');sound.play().catch(()=>{});if(ok){state.quizStreak=(Number(state.quizStreak)||0)+1;state.quizCorrect=(Number(state.quizCorrect)||0)+1;state.quizMaxStreak=Math.max(Number(state.quizMaxStreak)||0,state.quizStreak);const st=state.quizStreak,milestones=[10,20,30,40,50],passed=milestones.filter(n=>st>=n&&!((state.quizMilestones||[]).includes(n)));if(!state.quizMilestones)state.quizMilestones=[];passed.forEach(n=>{state.quizMilestones.push(n);const title=`覆面サムネクイズ連続正解 ${n}`;if(!state.quizSecretTitles)state.quizSecretTitles=[];if(!state.quizSecretTitles.includes(title))state.quizSecretTitles.push(title);showToast(`🏆 秘密の称号「${title}」を獲得！`)});const reward=100+Math.min(5,Math.floor(st/10))*50;save(state);window.biwachapAwardCoins?.(reward,'覆面サムネクイズ正解');}else{state.quizStreak=0;save(state)}const now=Number(state.quizStreak)||0,lv=now>=30?3:now>=20?2:now>=10?1:0;$('quizStreakLive').textContent=`連続正解：${now}回目`;$('quizStreakLive').className=`quiz-streak level-${lv}`;$('quizFeedback').textContent=ok?'🎉 正解！':'😢 残念…！';$('quizFeedback').classList.add('quiz-feedback')})};if($c.querySelector('#quizArea'))startQuiz();
+ const startQuiz=()=>{const pool=videos.filter(v=>['challenge','game','talk'].includes(v.genreType));if(!pool.length){$('quizArea').textContent='動画データを読み込めませんでした。';return}const last=quizVideo?.id;let candidates=pool.filter(v=>v.id!==last);if(!candidates.length)candidates=pool;const v=candidates[Math.floor(Math.random()*candidates.length)],genre=v.genreType;quizVideo=v;const same=shuffle(pool.filter(x=>x.id!==v.id&&x.genreType===genre)).slice(0,3);if(same.length<3){$('quizArea').textContent='同じジャンルの選択肢が不足しています。';return}const choices=shuffle([v,...same]);const holes=[];for(let i=0;i<10;i++)holes.push({x:5+Math.random()*90,y:5+Math.random()*90,r:4.1});const circles=holes.map(h=>`<circle cx="${h.x.toFixed(1)}" cy="${h.y.toFixed(1)}" r="${h.r}" fill="black"/>`).join('');const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 56.25" preserveAspectRatio="none"><defs><mask id="m"><rect width="100" height="56.25" fill="white"/>${circles}</mask></defs><rect width="100" height="56.25" fill="#02040a" mask="url(#m)"/></svg>`;const cover='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);const streak=Number(state.quizStreak||0),level=streak>=30?3:streak>=20?2:streak>=10?1:0;$('quizArea').innerHTML=`<div class="feature-tile"><div class="mosaic-frame"><img src="${thumb(v)}" alt="一部だけ見えるサムネイル"><img class="mosaic-cover" id="quizMask" src="${cover}" alt="黒いマスク"><div class="quiz-image-warning">この画像は触らないように！<br>（画像をドラッグして答えを覗くズルが過去に発生しています。）</div></div><div class="quiz-streak level-${level}" id="quizStreakLive">連続正解：${streak}回目</div><div class="quiz-question-row"><div class="feature-question">この動画のタイトルは？</div><div id="quizFeedback" class="quiz-feedback"></div><button class="small-btn" id="nextMaskQuestion">別の問題を表示</button></div><div class="feature-options quiz-options">${choices.map(x=>`<button data-answer="${esc(x.id)}">${esc(x.title)}</button>`).join('')}</div></div>`;$('nextMaskQuestion').onclick=startQuiz;$('quizArea').querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{if($('quizFeedback').textContent)return;const ok=b.dataset.answer===v.id;const all=$('quizArea').querySelectorAll('[data-answer]');$('quizMask')?.remove();all.forEach(x=>{x.disabled=true;if(x.dataset.answer===v.id)x.classList.add('correct-answer');if(x===b&&!ok)x.classList.add('wrong-answer')});const sound=new Audio(ok?'se-mask_ok.mp3':'se-mask_ng.mp3');sound.play().catch(()=>{});if(ok){state.quizStreak=(Number(state.quizStreak)||0)+1;state.quizCorrect=(Number(state.quizCorrect)||0)+1;state.quizMaxStreak=Math.max(Number(state.quizMaxStreak)||0,state.quizStreak);const st=state.quizStreak,milestones=[10,20,30,40,50],passed=milestones.filter(n=>st>=n&&!((state.quizMilestones||[]).includes(n)));if(!state.quizMilestones)state.quizMilestones=[];passed.forEach(n=>{state.quizMilestones.push(n);const title=`覆面サムネクイズ連続正解 ${n}`;if(!state.quizSecretTitles)state.quizSecretTitles=[];if(!state.quizSecretTitles.includes(title))state.quizSecretTitles.push(title);bcToast(`🏆 秘密の称号「${title}」を獲得！`)});const reward=100+Math.min(5,Math.floor(st/10))*50;save(state);window.biwachapAwardCoins?.(reward,'覆面サムネクイズ正解');}else{state.quizStreak=0;save(state)}const now=Number(state.quizStreak)||0,lv=now>=30?3:now>=20?2:now>=10?1:0;$('quizStreakLive').textContent=`連続正解：${now}回目`;$('quizStreakLive').className=`quiz-streak level-${lv}`;$('quizFeedback').textContent=ok?'🎉 正解！':'😢 残念…！';$('quizFeedback').classList.add('quiz-feedback')})};if($c.querySelector('#quizArea'))startQuiz();
  $c.querySelector('#newElection')?.addEventListener('click',()=>{if(videos.length<2)return;const pair=shuffle(videos.slice()).slice(0,2);electionPair=pair;$('electionArea').innerHTML=pair.map(v=>`<div class="feature-tile"><img src="${thumb(v)}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:contain"><strong>${esc(v.title)}</strong><button data-vote="${esc(v.id)}">この動画に投票！</button></div>`).join('');$('electionArea').className='feature-grid';$('electionArea').querySelectorAll('[data-vote]').forEach(b=>b.onclick=()=>{const id=b.dataset.vote;state.votes[id]=(state.votes[id]||0)+1;save(state);$('electionArea').textContent='投票ありがとう！';});});
  }
  function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
- function updateMissionBadge(){if(state.dailyDate!==today()||state.weekDate!==week())ensure();const btn=$('missionOpenBtn');if(!btn)return;const d=state.daily||{},w=state.weekly||{},dc=state.dailyMissionClaims||{},wc=state.weeklyMissionClaims||{};const dailyKeys=[['pull',1],['fav',1],['recommend',1]],weeklyKeys=[['pull',10],['fav',5],['recommend',7]];let count=0;for(const [key,max] of dailyKeys)if(Number(d[key]||0)>=max&&!(dc[today()]||[]).includes(key))count++;for(const [key,max] of weeklyKeys)if(Number(w[key]||0)>=max&&!(wc[week()]||[]).includes(key))count++;let badge=btn.querySelector('.mission-count-badge');if(count){if(!badge){badge=document.createElement('span');badge.className='mission-count-badge';btn.appendChild(badge)}badge.textContent=String(count);btn.classList.add('mission-button-glow')}else{badge?.remove();btn.classList.remove('mission-button-glow')}}
+ function updateMissionBadge(){if(state.dailyDate!==today()||state.weekDate!==week())ensure();const btn=$('missionOpenBtn');if(!btn)return;const d=state.daily||{},w=state.weekly||{},dc=state.dailyMissionClaims||{},wc=state.weeklyMissionClaims||{};const dailyKeys=[['pull',1],['fav',1],['recommend',1]],weeklyKeys=[['pull',10],['fav',5],['recommend',7]];let count=0;for(const [key,max] of dailyKeys)if(Number(d[key]||0)>=max&&!(dc[today()]||[]).includes(key))count++;for(const [key,max] of weeklyKeys)if(Number(w[key]||0)>=max&&!(wc[week()]||[]).includes(key))count++;let badge=btn.querySelector('.mission-count-badge');if(count){if(!badge){badge=document.createElement('span');badge.className='mission-count-badge';btn.appendChild(badge)}badge.textContent=String(count);btn.classList.add('mission-button-glow')}else{badge?.remove();btn.classList.remove('mission-button-glow')}const bar=$('missionProgressBar');if(bar){const doneN=dailyKeys.filter(([k,m])=>Number(d[k]||0)>=m).length;const fl=$('mpFill'),ct=$('mpCount'),lb=$('mpLabel');if(fl)fl.style.width=Math.round(doneN/3*100)+'%';if(ct)ct.textContent=doneN+' / 3';if(lb)lb.textContent=count>0?'📅 今日のミッション（受け取りあり！）':'📅 今日のミッション';bar.classList.toggle('mp-ready',count>0);}}
  updateMissionBadge();setInterval(updateMissionBadge,700);
  document.querySelectorAll('[data-feature-open]').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.featureOpen;videos=allVideos();$('featureModal').classList.add('show');$('featureModal').setAttribute('aria-hidden','false');render()}));$('closeFeaturesBtn')?.addEventListener('click',()=>{$('featureModal').classList.remove('show');$('featureModal').setAttribute('aria-hidden','true')});$('featureModal')?.addEventListener('click',e=>{if(e.target.id==='featureModal'){$('featureModal').classList.remove('show');$('featureModal').setAttribute('aria-hidden','true')}});
  // お気に入り登録の成功時だけ、ミッション進捗を加算する（解除時は加算しない）。
@@ -2318,7 +2358,7 @@ footer p{margin:4px 0}
    if($('featureModal')?.classList.contains('show')&&active==='mission')render();
  };
  // ミッションはガチャ・お気に入り操作を監視して進捗に反映。
- document.addEventListener('click',e=>{const t=e.target;if(t.closest('#dailyRecommendation a.watch, #dailyRecommendation a.open-video')){ensure();state.daily.recommend=(state.daily.recommend||0)+1;state.weekly.recommend=(state.weekly.recommend||0)+1;save(state)}if(t.closest('#singleBtn,#tenBtn')){ensure();state.daily.pull=(state.daily.pull||0)+(t.closest('#tenBtn')?10:1);state.weekly.pull=(state.weekly.pull||0)+(t.closest('#tenBtn')?10:1);save(state)} });
+ document.addEventListener('click',e=>{const t=e.target;if(t.closest('#dailyRecommendation a.watch')){ensure();state.daily.recommend=(state.daily.recommend||0)+1;state.weekly.recommend=(state.weekly.recommend||0)+1;save(state)}if(t.closest('#singleBtn,#tenBtn')){ensure();state.daily.pull=(state.daily.pull||0)+(t.closest('#tenBtn')?10:1);state.weekly.pull=(state.weekly.pull||0)+(t.closest('#tenBtn')?10:1);save(state)} });
 
  // ぬーすけ先輩試験：記事情報は nusuke_exam.csv（url,author）から読み込む。
  const examModal=$('nusukeExamModal');let examUrl='',examStarted=false;
@@ -2335,7 +2375,9 @@ footer p{margin:4px 0}
  let watchTarget=null,watchWindowUntil=0,watchPrompted=false,watchPromptActive=false;
  const watchModal=$('watchConfirmModal');
  function closeWatch(){watchModal.classList.remove('show');watchModal.setAttribute('aria-hidden','true');watchPromptActive=false}
- document.addEventListener('click',e=>{const a=e.target.closest('a.watch');if(!a)return;e.preventDefault();const id=a.dataset.videoId,url=a.href,title=a.closest('.video-card')?.querySelector('.video-title')?.textContent||'動画';window.open(url,'_blank','noopener,noreferrer');watchTarget={id,url,title};watchWindowUntil=Date.now()+10000;watchPrompted=false;watchPromptActive=false;const rewardKey='biwachapGachaFirstWatchReward_v1';if(!localStorage.getItem(rewardKey)){let previous=[];try{previous=JSON.parse(localStorage.getItem('biwachapGachaWatchRewards_v1')||'[]')}catch(_){}localStorage.setItem(rewardKey,'1');if(previous.length===0){window.biwachapAwardCoins?.(1500,'動画サイト視聴報酬');showToast('🎉 動画サイトで観る報酬 1,500コイン獲得！')}else{showToast('動画リンクを開きました。視聴報酬は初回獲得済みです。')}}else{showToast('動画リンクを開きました。視聴報酬は初回獲得済みです。')}});
+const bcToast=m=>{const t=document.getElementById('toast');if(!t)return;t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);};
+ document.addEventListener('click',e=>{const a=e.target.closest('a.watch');if(!a)return;e.preventDefault();const id=a.dataset.videoId,url=a.href,title=a.closest('.video-card')?.querySelector('.video-title')?.textContent||'動画';window.open(url,'_blank','noopener,noreferrer');watchTarget={id,url,title};watchWindowUntil=Date.now()+10000;watchPrompted=false;watchPromptActive=false;const rewardKey='biwachapGachaFirstWatchReward_v1';if(!localStorage.getItem(rewardKey)){let previous=[];try{previous=JSON.parse(localStorage.getItem('biwachapGachaWatchRewards_v1')||'[]')}catch(_){}localStorage.setItem(rewardKey,'1');if(previous.length===0){window.biwachapAwardCoins?.(1500,'動画サイト視聴報酬');bcToast('🎉 動画サイトで観る報酬 1,500コイン獲得！')}else{bcToast('動画リンクを開きました。視聴報酬は初回獲得済みです。')}}else{bcToast('動画リンクを開きました。視聴報酬は初回獲得済みです。')}if(a.closest('#dailyRecommendation')){const dk='biwachapOsusumeBonus_v1';const ds=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'});if(localStorage.getItem(dk)!==ds){localStorage.setItem(dk,ds);window.biwachapAwardCoins?.(100,'今日のおすすめ視聴ボーナス');}}if(a.closest('#unviewedList')){try{const uk='biwachapGachaUnviewed_v1';const ul=JSON.parse(localStorage.getItem(uk)||'[]');const nx=ul.filter(v=>v.id!==id);if(nx.length!==ul.length){localStorage.setItem(uk,JSON.stringify(nx));const row=a.closest('.list-row');if(row)row.remove();if(!document.querySelector('#unviewedList .list-row')){const uel=document.getElementById('unviewedList');if(uel)uel.innerHTML='<p class="csv-help">「未視聴」に登録した動画がここに表示されます。</p>';}if(!state.stamps.includes(id))state.stamps.push(id);save(state);bcToast('🔖 未視聴から外して、スタンプ帳に記録したよ');}}catch(_){}}});
+document.addEventListener('click',e=>{const ov=e.target.closest('a.open-video');if(!ov)return;const card=ov.closest('.video-card');const w=card?card.querySelector('a.watch'):null;if(!w)return;e.preventDefault();w.click();});
  document.addEventListener('click',e=>{if(!watchTarget||watchPrompted||watchPromptActive||Date.now()>watchWindowUntil)return;if(e.target.closest('#watchConfirmModal')||e.target.closest('a.watch'))return;watchPrompted=true;watchPromptActive=true;$('watchConfirmReply').textContent='';watchModal.classList.add('show');watchModal.setAttribute('aria-hidden','false')},true);
  $('watchConfirmYes')?.addEventListener('click',()=>{$('watchConfirmReply').textContent='そうですか…勘違いだったようです。失礼しました。';setTimeout(closeWatch,1500)});
  $('watchConfirmNo')?.addEventListener('click',()=>{const u=watchTarget?.url;closeWatch();if(u)window.open(u,'_blank','noopener,noreferrer')});
@@ -2383,6 +2425,52 @@ footer p{margin:4px 0}
 })();
 </script>
 
+<style>
+.first-guide{background:#101e43;border:1px solid #c6ff38;border-radius:12px;padding:10px 14px;margin:10px 0 2px;color:#f4f7ff}
+.first-guide p{margin:4px 0;font-size:.92rem}
+.first-guide .small-btn{margin-top:6px}
+.guide-reopen{margin:8px 0 0}
+.reset-note{text-align:right;font-size:.8rem;color:#aebadd;margin:6px 2px 0}
+.mission-progress{display:flex;align-items:center;gap:10px;width:100%;margin:12px 0 2px;padding:8px 12px;background:#101e43;border:1px solid #44548c;border-radius:999px;color:#f4f7ff;cursor:pointer;font-size:.85rem}
+.mission-progress .mp-track{flex:1;height:8px;background:#26325e;border-radius:99px;overflow:hidden}
+.mission-progress .mp-track i{display:block;height:100%;width:0;background:#c6ff38;border-radius:99px;transition:width .4s}
+.mission-progress.mp-ready{border-color:#c6ff38;box-shadow:0 0 10px rgba(198,255,56,.35)}
+.feature-groups{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 4px}
+.fgroup{flex:1 1 200px;background:#0d1734;border:1px solid #33477f;border-radius:12px;padding:8px 10px}
+.fgroup-head{font-size:.78rem;font-weight:700;color:#c6ff38;letter-spacing:.08em;margin-bottom:6px}
+.fgroup-btns{display:flex;flex-wrap:wrap;gap:6px}
+.fgroup-btns .small-btn{position:relative}
+.new-dot{position:absolute;top:-7px;right:-7px;background:#ff5470;color:#fff;font-size:.58rem;font-weight:700;padding:1px 5px;border-radius:99px;pointer-events:none;z-index:2}
+.daily-hook{display:inline-block;background:#c6ff38;color:#101e43;font-weight:700;font-size:.8rem;border-radius:8px;padding:3px 8px;margin-bottom:6px}
+</style>
+<script>
+(()=>{
+  const guide=document.getElementById('firstGuide'),gOpen=document.getElementById('guideOpenBtn');
+  const syncGuide=()=>{const seen=!!localStorage.getItem('biwachapGuideSeen_v1');if(guide)guide.hidden=seen;if(gOpen)gOpen.hidden=!seen;};
+  document.getElementById('guideCloseBtn')?.addEventListener('click',()=>{try{localStorage.setItem('biwachapGuideSeen_v1','1')}catch(_){}syncGuide();});
+  gOpen?.addEventListener('click',()=>{if(guide)guide.hidden=false;if(gOpen)gOpen.hidden=true;});
+  syncGuide();
+  document.getElementById('missionProgressBar')?.addEventListener('click',()=>document.getElementById('missionOpenBtn')?.click());
+  const seenKey='biwachapSeenFeatures_v1';let seen=[];try{seen=JSON.parse(localStorage.getItem(seenKey)||'[]')}catch(_){}
+  const machine=document.querySelector('.machine'),top=document.querySelector('.machine-top');
+  if(machine&&top){
+    const nav=document.createElement('div');nav.className='feature-groups';
+    nav.innerHTML=['🎮 あそぶ','📚 コレクション','📝 きろく'].map(g=>`<div class="fgroup"><div class="fgroup-head">${g}</div><div class="fgroup-btns"></div></div>`).join('');
+    top.after(nav);
+    const boxes=nav.querySelectorAll('.fgroup-btns');
+    const move=(el,box,key)=>{if(!el)return;boxes[box].appendChild(el);if(key){if(!seen.includes(key)){const d=document.createElement('span');d.className='new-dot';d.textContent='NEW';el.appendChild(d);}el.addEventListener('click',()=>{if(!seen.includes(key)){seen.push(key);try{localStorage.setItem(seenKey,JSON.stringify(seen))}catch(_){}}el.querySelector('.new-dot')?.remove();});}};
+    ['openBeamGameBtn','openYearGameBtn','openMemoryGameBtn','openCookGameBtn','openHomePuzzleBtn'].forEach(id=>move(document.getElementById(id),0,'game:'+id));
+    move(document.querySelector('[data-feature-open="quiz"]'),0,'quiz');
+    move(document.getElementById('bcOpenBtn'),0,'clicker');
+    move(document.getElementById('openNusukeExam'),0,'nusuke');
+    move(document.getElementById('collectionBtn'),1,'collection');
+    move(document.getElementById('titlesBtn'),1,'titles');
+    move(document.getElementById('missionOpenBtn'),2,'mission');
+    move(document.querySelector('[data-feature-open="profile"]'),2,'profile');
+    document.querySelector('.mini-game-zone')?.remove();
+  }
+})();
+</script>
 <style>
 #bcModal{position:fixed;inset:0;background:rgba(10,30,35,.55);display:none;align-items:flex-start;justify-content:center;z-index:9990;overflow-y:auto;padding:18px 10px}
 #bcModal.show{display:flex}
@@ -2466,6 +2554,13 @@ footer p{margin:4px 0}
     </div>
 
     <div class="bc-sec">
+      <h3>🛒 ショップ（ガチャコイン）</h3>
+      <div class="bc-muted">所持ガチャコイン：<span id="bcCoinBal">0</span> 枚</div>
+      <div class="bc-row"><div class="bc-grow"><b>⚡ ちゃぷブースト</b><div class="bc-muted">30分間、ちゃぷの生産が2倍になる（買うたびに+30分）</div><div class="bc-muted" id="bcBoostState"></div></div><button class="bc-buy" id="bcBoostBuy" type="button">300コイン</button></div>
+      <div id="bcAuras"></div>
+    </div>
+
+    <div class="bc-sec">
       <h3>📅 ミッション（報酬：ガチャコイン）</h3>
       <div class="bc-muted">報酬のガチャコインは、サイトのガチャで使えるコインにそのまま入るよ。称号の獲得でももらえるよ。</div>
       <div class="bc-muted" style="margin-top:6px">デイリー（毎日リセット）</div>
@@ -2490,17 +2585,19 @@ const FACILITIES=[['sashiire','🍙 先輩の差し入れ',100,0.5],['kaigi','�
 const MD=[['d_click','脳を100回クリック','clicks',100,200],['d_earn','ちゃぷを500ためる','earned',500,200],['d_video','動画ボーナスを1回受ける','videoBonus',1,300]];
 const MW=[['w_click','脳を1,000回クリック','clicks',1000,800],['w_video','動画ボーナスを5回受ける','videoBonus',5,1000],['w_buy','設備を3つ買う','buys',3,800]];
 const TITLES=[['t_stage0','はじめのちゃぷ','脳を育て始めた','stage',0,100],['t_stage4','脳の飼い主','ふつう脳に成長','stage',4,300],['t_stage7','ひらめき上手','キラキラ脳に成長','stage',7,500],['t_stage9','脳トレ番長','ムキムキ脳に成長','stage',9,800],['t_stage11','湖の主','ちゃぷちゃぷ脳に成長','stage',11,1200],['t_stage14','銀河脳の持ち主','銀河脳に成長','stage',14,2000],['t_click100','ちゃぷ入門','通算100回クリック','clicks',100,100],['t_click1000','クリック職人','通算1,000回クリック','clicks',1000,300],['t_click5000','指の化身','通算5,000回クリック','clicks',5000,600],['t_click20000','ちゃぷの申し子','通算20,000回クリック','clicks',20000,1200],['t_vid1','はじめての栄養','動画ボーナス1回','videos',1,150],['t_vid5','動画で脳育ち','動画ボーナス5回','videos',5,300],['t_vid15','琵琶ちゃぷ通','動画ボーナス15回','videos',15,600],['t_vid30','アーカイブの旅人','動画ボーナス30回','videos',30,1000],['t_vid60','生ける年表','動画ボーナス60回','videos',60,1500],['t_fac1','オフィス開き','設備を初めて買う','facilities',1,150],['t_fac10','設備投資家','設備を合計10個買う','facilities',10,500],['t_fac20','オフィスN支店長','設備を合計20個買う','facilities',20,800],['t_chapu1m','百万ちゃぷ','累計100万ちゃぷ','totalChapu',1000000,800],['t_chapu10m','脳の実業家','累計1,000万ちゃぷ','totalChapu',10000000,1500]];
+const AURAS=[['sakura','🌸 さくらオーラ',500,330],['sunset','🌇 ゆうやけオーラ',800,25],['mori','🌲 もりオーラ',800,130],['hoshi','🌌 ほしぞらオーラ',1500,250]];
 const jstDate=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'});
 const weekKey=()=>{const d=new Date(jstDate()+'T00:00:00');const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.toLocaleDateString('sv-SE');};
 const fmt=n=>{n=Math.floor(n);if(n>=1e8)return (n/1e8).toFixed(2).replace(/\.?0+$/,'')+'億';if(n>=1e4)return (n/1e4).toFixed(1).replace(/\.0$/,'')+'万';return n.toLocaleString('ja-JP');};
-const def=()=>({v:1,chapu:0,totalChapu:0,totalCoins:0,clicks:0,videosWatched:0,facilities:{},clickLevel:0,watched:[],titles:[],muted:false,drawnId:'',daily:{date:jstDate(),clicks:0,earned:0,videoBonus:0,claims:[]},weekly:{week:weekKey(),clicks:0,videoBonus:0,buys:0,claims:[]},lastTime:Date.now(),offlineGain:0});
+const def=()=>({v:1,chapu:0,totalChapu:0,totalCoins:0,clicks:0,videosWatched:0,facilities:{},clickLevel:0,watched:[],titles:[],muted:false,drawnId:'',daily:{date:jstDate(),clicks:0,earned:0,videoBonus:0,claims:[]},weekly:{week:weekKey(),clicks:0,videoBonus:0,buys:0,claims:[]},lastTime:Date.now(),offlineGain:0,boostUntil:0,aura:'',ownedAuras:[]});
 let s;try{s=Object.assign(def(),JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(_){s=def();}
 if(!s.daily||typeof s.daily!=='object')s.daily=def().daily;
 if(!s.weekly||typeof s.weekly!=='object')s.weekly=def().weekly;
 const save=()=>{s.lastTime=Date.now();try{localStorage.setItem(KEY,JSON.stringify(s));}catch(_){}};
 const roll=()=>{if(s.daily.date!==jstDate())s.daily={date:jstDate(),clicks:0,earned:0,videoBonus:0,claims:[]};if(s.weekly.week!==weekKey())s.weekly={week:weekKey(),clicks:0,videoBonus:0,buys:0,claims:[]};};
 const stageIdx=()=>{let i=0;STAGES.forEach((st,ix)=>{if(s.totalChapu>=st[1])i=ix;});return i;};
-const perSec=()=>FACILITIES.reduce((a,f)=>a+(s.facilities[f[0]]||0)*f[3],0);
+const perSecBase=()=>FACILITIES.reduce((a,f)=>a+(s.facilities[f[0]]||0)*f[3],0);
+const perSec=()=>perSecBase()*(Date.now()<(s.boostUntil||0)?2:1);
 const clickPower=()=>1+s.clickLevel;
 const facCost=f=>Math.ceil(f[2]*Math.pow(1.15,s.facilities[f[0]]||0));
 const clickCost=()=>Math.floor(80*Math.pow(3.2,s.clickLevel));
@@ -2530,13 +2627,16 @@ $('bcMissionsW').innerHTML=MW.map(m=>mrow(m,s.weekly[m[2]],s.weekly.claims.inclu
 $('bcTitles').innerHTML=TITLES.map(t=>{const has=s.titles.includes(t[0]);return '<div class="bc-title'+(has?'':' locked')+'"><b>'+(has?'🏆 ':'🔒 ')+t[1]+'</b>'+t[2]+'<div class="bc-muted">報酬：ガチャコイン '+t[5]+'</div></div>';}).join('');
 const pool=videoPool();const oid=osusumeId();const ov=pool.find(v=>v.id===oid);const ok=ov?ov.id+'|'+(s.watched.includes(ov.id)?1:0):'';if(ok!==bcOsusumeKey){bcOsusumeKey=ok;$('bcOsusume').innerHTML=ov?vcard(ov,'▶ 観てボーナスGET'):'';}
 const dv=pool.find(v=>v.id===s.drawnId);const dk=dv?dv.id+'|'+(s.watched.includes(dv.id)?1:0)+'|'+(dv.id===oid?1:0):'';if(dk!==bcDrawnKey){bcDrawnKey=dk;$('bcDrawn').innerHTML=dv?vcard(dv,'▶ 観てボーナスGET'):'';}
-$('bcMuteBtn').textContent=s.muted?'🔇':'🔊';
+$('bcMuteBtn').textContent=s.muted?'🔇':'🔊';renderShop();
 const claimable=MD.filter(m=>s.daily[m[2]]>=m[3]&&!s.daily.claims.includes(m[0])).length+MW.filter(m=>s.weekly[m[2]]>=m[3]&&!s.weekly.claims.includes(m[0])).length;const btn=$('bcOpenBtn');if(btn){let d=btn.querySelector('.bc-dot');if(claimable){if(!d){d=document.createElement('span');d.className='bc-dot';btn.appendChild(d);}d.textContent=String(claimable);}else d?.remove();}
 if(s.offlineGain>0){const o=$('bcOffline');o.style.display='block';o.textContent='おかえりなさい！ いない間に脳が '+fmt(s.offlineGain)+' ちゃぷ 集めてたよ。';}
 };
+let bcShopKey='';
+const applyAura=()=>{const a=AURAS.find(x=>x[0]===s.aura);const em=$('bcBrainEmoji'),btn=$('bcBrain');if(!em||!btn)return;if(a){em.style.filter='hue-rotate('+a[3]+'deg)';btn.style.boxShadow='0 10px 34px hsla('+a[3]+',95%,62%,.6)';}else{em.style.filter='';btn.style.boxShadow='';}};
+const renderShop=()=>{const bal=Number(localStorage.getItem('biwachapGachaCoins_v1')||0)||0;const cb=$('bcCoinBal');if(cb)cb.textContent=fmt(bal);const left=Math.max(0,(s.boostUntil||0)-Date.now());const bs=$('bcBoostState');if(bs)bs.textContent=left>0?'⚡ ブースト中！ 残り約 '+Math.ceil(left/60000)+' 分':'ブーストは切れている';const bb=$('bcBoostBuy');if(bb)bb.disabled=bal<300;const key=s.aura+'|'+s.ownedAuras.join(',')+'|'+AURAS.map(a=>bal>=a[2]?1:0).join('');if(key!==bcShopKey){bcShopKey=key;const rows=AURAS.map(a=>{const owned=s.ownedAuras.includes(a[0]);const active=s.aura===a[0];return '<div class="bc-row"><div class="bc-grow"><b>'+a[1]+'</b><div class="bc-muted">脳のオーラの色が変わる（見た目だけ）</div></div>'+(active?'<span class="bc-muted">装備中</span>':owned?'<button class="bc-buy" data-bc-aura="'+a[0]+'" type="button">装備する</button>':'<button class="bc-buy" data-bc-aura="'+a[0]+'" type="button" '+(bal<a[2]?'disabled':'')+'>'+fmt(a[2])+'コインで解放</button>')+'</div>';}).join('');const au=$('bcAuras');if(au)au.innerHTML=(s.aura?'<div class="bc-row"><div class="bc-grow"><b>🌈 ノーマル</b><div class="bc-muted">オーラを外す</div></div><button class="bc-buy" data-bc-aura="" type="button">外す</button></div>':'')+rows;}applyAura();};
 const earn=n=>{s.chapu+=n;s.totalChapu+=n;s.daily.earned+=n;const ni=stageIdx();if(ni>lastStage){lastStage=ni;toast('🎉 脳が「'+STAGES[ni][0]+'」に進化！');seStage();}checkTitles();};
 /* 初期化：オフライン収益 */
-roll();const elapsed=Math.floor((Date.now()-(s.lastTime||Date.now()))/1000);if(elapsed>60&&perSec()>0){const gain=Math.floor(perSec()*Math.min(elapsed,8*3600));if(gain>0){s.chapu+=gain;s.totalChapu+=gain;s.offlineGain=gain;lastStage=stageIdx();}}
+roll();const elapsed=Math.floor((Date.now()-(s.lastTime||Date.now()))/1000);if(elapsed>60&&perSecBase()>0){let gain=Math.floor(perSecBase()*Math.min(elapsed,8*3600));const boostLeft=Math.floor(((s.boostUntil||0)-(s.lastTime||Date.now()))/1000);if(boostLeft>0)gain+=Math.floor(perSecBase()*Math.min(elapsed,boostLeft,8*3600));if(gain>0){s.chapu+=gain;s.totalChapu+=gain;s.offlineGain=gain;lastStage=stageIdx();}}
 save();
 const openModal=()=>{render();$('bcModal').classList.add('show');$('bcModal').setAttribute('aria-hidden','false');};
 const closeModal=()=>{$('bcModal').classList.remove('show');$('bcModal').setAttribute('aria-hidden','true');save();};
@@ -2550,6 +2650,8 @@ $('bcClickBuy')?.addEventListener('click',()=>{const c=clickCost();if(s.chapu<c)
 $('bcFacilities')?.addEventListener('click',e=>{const b=e.target.closest('[data-bc-fac]');if(!b)return;const f=FACILITIES.find(x=>x[0]===b.dataset.bcFac);const c=facCost(f);if(s.chapu<c)return;s.chapu-=c;s.facilities[f[0]]=(s.facilities[f[0]]||0)+1;s.weekly.buys++;seBuy();checkTitles();render();save();});
 const claim=(scope,id)=>{const list=scope==='d'?MD:MW;const m=list.find(x=>x[0]===id);if(!m)return;const st=scope==='d'?s.daily:s.weekly;if(st.claims.includes(id)||st[m[2]]<m[3])return;st.claims.push(id);s.totalCoins=(s.totalCoins||0)+m[4];awardCoins(m[4],'脳クリッカー：ミッション達成');seClaim();toast('🪙 ガチャコイン +'+m[4]+' GET！');checkTitles();render();save();};
 document.addEventListener('click',e=>{const c=e.target.closest('[data-bc-claim]');if(c){const [scope,id]=c.dataset.bcClaim.split(':');claim(scope,id);}const w=e.target.closest('[data-bc-watch]');if(w){const pool=videoPool();const v=pool.find(x=>x.id===w.dataset.bcWatch);if(v){const b=bonusFor(v);earn(b.amount);if(!s.watched.includes(v.id))s.watched.push(v.id);s.videosWatched++;s.daily.videoBonus++;s.weekly.videoBonus++;seBonus();toast('🎬 動画ボーナス +'+fmt(b.amount)+' ちゃぷ！ '+b.tags);render();save();}}});
+$('bcBoostBuy')?.addEventListener('click',()=>{if(!(window.biwachapSpendCoins&&window.biwachapSpendCoins(300,'ちゃぷブースト'))){toast('ガチャコインが足りないよ');return;}const now=Date.now();s.boostUntil=Math.max(now,s.boostUntil||0)+30*60*1000;seBuy();toast('⚡ ちゃぷブースト！ 30分間 生産2倍');render();save();});
+$('bcAuras')?.addEventListener('click',e=>{const b=e.target.closest('[data-bc-aura]');if(!b)return;if(b.dataset.bcAura===''){s.aura='';applyAura();render();save();return;}const a=AURAS.find(x=>x[0]===b.dataset.bcAura);if(!a)return;if(s.ownedAuras.includes(a[0])){s.aura=a[0];}else{if(!(window.biwachapSpendCoins&&window.biwachapSpendCoins(a[2],a[1]))){toast('ガチャコインが足りないよ');return;}s.ownedAuras.push(a[0]);s.aura=a[0];seBuy();toast('✨ '+a[1]+' を解放！');}applyAura();render();save();});
 $('bcDrawBtn')?.addEventListener('click',()=>{const pool=videoPool();if(!pool.length){toast('動画リストの読み込み中…少し待ってね');return;}const un=pool.filter(v=>!s.watched.includes(v.id));const src=un.length&&Math.random()<0.7?un:pool;const v=src[Math.floor(Math.random()*src.length)];s.drawnId=v.id;seClick();render();save();});
 setInterval(()=>{roll();if(perSec()>0){earn(perSec()/4);}render();},250);
 setInterval(save,5000);
