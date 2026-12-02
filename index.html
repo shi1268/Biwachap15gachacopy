@@ -2482,7 +2482,7 @@ document.addEventListener('click',e=>{const ov=e.target.closest('a.open-video');
 .bc-stat{background:#fff;border-radius:12px;padding:7px 11px;font-weight:700;box-shadow:0 2px 0 rgba(23,50,58,.12);font-size:.92rem}
 .bc-stat small{display:block;font-weight:400;font-size:.68rem;color:#5a7680}
 .bc-brain-area{position:relative;text-align:center;padding:8px 0 2px}
-#bcBrain{border:none;background:radial-gradient(circle at 50% 42%,#fff 0%,#ffeef7 55%,#ffd9ec 100%);border-radius:50%;cursor:pointer;line-height:1;padding:18px;transition:transform .08s ease;box-shadow:0 10px 24px rgba(214,90,150,.25)}
+#bcBrain{border:none;background:radial-gradient(circle at 50% 42%,#fff 0%,#ffeef7 55%,#ffd9ec 100%);border-radius:50%;cursor:pointer;line-height:1;padding:18px;transition:transform .08s ease;box-shadow:0 10px 24px rgba(214,90,150,.25);touch-action:manipulation}
 #bcBrain:active{transform:scale(.93)}
 #bcBrainEmoji{display:block;transition:font-size .45s ease}
 .bc-stage-name{font-weight:800;font-size:1.05rem;margin-top:6px}
@@ -2645,7 +2645,10 @@ $('bcCloseBtn')?.addEventListener('click',closeModal);
 $('bcModal')?.addEventListener('click',e=>{if(e.target.id==='bcModal')closeModal();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
 $('bcMuteBtn')?.addEventListener('click',()=>{s.muted=!s.muted;save();render();});
-$('bcBrain')?.addEventListener('click',e=>{roll();const p=clickPower();earn(p);s.clicks++;s.daily.clicks++;s.weekly.clicks++;seClick();const area=$('bcBrainArea');const f=document.createElement('span');f.className='bc-float';f.textContent='+'+fmt(p);f.style.left=(38+Math.random()*24)+'%';f.style.top='30%';area.appendChild(f);setTimeout(()=>f.remove(),950);render();});
+const tapBrain=()=>{roll();const p=clickPower();earn(p);s.clicks++;s.daily.clicks++;s.weekly.clicks++;seClick();const area=$('bcBrainArea');const f=document.createElement('span');f.className='bc-float';f.textContent='+'+fmt(p);f.style.left=(38+Math.random()*24)+'%';f.style.top='30%';area.appendChild(f);setTimeout(()=>f.remove(),950);render();};
+$('bcBrain')?.addEventListener('click',tapBrain);
+$('bcBrain')?.addEventListener('touchend',e=>{e.preventDefault();tapBrain();},{passive:false});
+$('bcModal')?.addEventListener('gesturestart',e=>e.preventDefault());
 $('bcClickBuy')?.addEventListener('click',()=>{const c=clickCost();if(s.chapu<c)return;s.chapu-=c;s.clickLevel++;seBuy();render();save();});
 $('bcFacilities')?.addEventListener('click',e=>{const b=e.target.closest('[data-bc-fac]');if(!b)return;const f=FACILITIES.find(x=>x[0]===b.dataset.bcFac);const c=facCost(f);if(s.chapu<c)return;s.chapu-=c;s.facilities[f[0]]=(s.facilities[f[0]]||0)+1;s.weekly.buys++;seBuy();checkTitles();render();save();});
 const claim=(scope,id)=>{const list=scope==='d'?MD:MW;const m=list.find(x=>x[0]===id);if(!m)return;const st=scope==='d'?s.daily:s.weekly;if(st.claims.includes(id)||st[m[2]]<m[3])return;st.claims.push(id);s.totalCoins=(s.totalCoins||0)+m[4];awardCoins(m[4],'脳クリッカー：ミッション達成');seClaim();toast('🪙 ガチャコイン +'+m[4]+' GET！');checkTitles();render();save();};
